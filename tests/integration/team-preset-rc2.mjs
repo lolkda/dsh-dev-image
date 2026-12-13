@@ -1,5 +1,5 @@
-// DSH 0.2.2-rc.5 Team has one subagent-tree identity. This harness exercises
-// the same pre-publication preset contract against the new `ctx.subagents`
+// DSH 0.3.0-rc.1 Team has one subagent-tree identity. This harness exercises
+// the same pre-publication preset contract against the `ctx.subagents`
 // creation/message APIs. Only model IO is stopped at the request boundary.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,13 +11,14 @@ import { Loader } from '@deepseek-ai/cordis-plugin-loader';
 import { AgentRegistry } from '@deepseek-ai/dsh-agent';
 import { AgentLoop } from '@deepseek-ai/dsh-agent-loop';
 import PresetRegistry from '@deepseek-ai/dsh-agent-preset-registry';
-import { SessionStore } from '@deepseek-ai/dsh-session';
+import { SessionStore } from '@deepseek-ai/dsh-session-store';
+import { PersistedSessionDataService } from '@deepseek-ai/dsh-session-data-persisted';
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection';
 import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl';
 import { SessionQueryEngine } from '@deepseek-ai/dsh-session-query';
 import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt';
 import ToolRuntime from '@deepseek-ai/dsh-tools';
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native';
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native';
 import TeamService from '@deepseek-ai/dsh-agent-team';
 import * as Spawn from '@deepseek-ai/dsh-subagent-spawn-in-process';
 import { createUserMessage } from '@deepseek-ai/dsh-llm';
@@ -45,11 +46,12 @@ async function harness(t, requested = 'beta', fullPlugin = false, teamEnabled = 
   const use = async (plugin, config) => { const fiber = await root.plugin(plugin, config); await fiber.await(); return fiber; };
   await use(Loader, { baseUrl: new URL('../', import.meta.url).href });
   await use(SessionStore);
+  await use(PersistedSessionDataService);
   await use(SessionProjectionRegistry);
   await use(AgentRegistry);
   await use(SystemPrompt);
   await use(ToolRuntime);
-  await use(NativeToolExecutor);
+  await use(NativeToolRegistry);
   await use(JsonlPersistence, { root: join(home, 'sessions'), compression: 'none' });
   await use(SessionQueryEngine);
   const initialized = new Map();
@@ -96,12 +98,11 @@ async function harness(t, requested = 'beta', fullPlugin = false, teamEnabled = 
     registrations.set(id, await root.get('agentPresets').register({ id, plugins: [{ name: 'cordis:fixture-preset', config: { id } }] }));
   }
   await use(WorkingDirectory, { defaultDirectory: home });
-  await use(AgentLoop, { agents: [] });
+  await use(AgentLoop);
   await use(Subagent.default, {});
   await use(Spawn, { providerName: 'fresh' });
-  root.get('subagents').registerProvider({ name: 'fork', inheritsParentContext: true,
+  root.get('subagents').registerProvider({ name: 'fork', continuable: true, inheritsParentContext: true,
     capabilities: { agentOptions: true, agentPreset: false, outputSchema: false, depthLimit: true },
-    prepareContinuable({ parent }) { return { seed: parent.session.snapshotEvents() }; },
   });
   await use(TeamService);
   let policy = requested;

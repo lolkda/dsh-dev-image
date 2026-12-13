@@ -16,9 +16,9 @@ for (const path of ['Dockerfile', 'tests/Dockerfile']) {
     assert.ok(match, `${path}: Node base must use an exact trixie-slim release tag`);
     const [major, minor, patch] = match.slice(1, 4).map(Number);
     const atLeastSecurityFloor = major > 24
-      || (major === 24 && (minor > 22 || (minor === 22 && patch >= 1)));
+      || (major === 24 && (minor > 22 || (minor === 22 && patch >= 3)));
     assert.ok(atLeastSecurityFloor,
-      `${path}: Node ${major}.${minor}.${patch} predates the 24.22.1 security release`);
+      `${path}: Node ${major}.${minor}.${patch} predates the 24.22.3 security release required by DSH`);
   });
 }
 
@@ -36,7 +36,7 @@ test('all image stages use Debian 13 trixie for glibc 2.41', () => {
     assert.doesNotMatch(read(path), /bookworm/i, `${path} still references bookworm`);
   }
   assert.match(dockerfile, /^FROM python:3\.13\.17-slim-trixie$/m);
-  assert.match(dockerfile, /^FROM node:24\.22\.1-trixie-slim AS src-node$/m);
+  assert.match(dockerfile, /^FROM node:24\.22\.3-trixie-slim AS src-node$/m);
   assert.match(dockerfile, /^FROM rust:1\.98\.1-slim-trixie AS src-rust$/m);
 });
 

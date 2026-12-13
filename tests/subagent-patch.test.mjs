@@ -73,7 +73,7 @@ function runtime(file) {
 function setup(file, deps) {
   const text = readFileSync(join(candidate, file), 'utf8');
   const from = text.indexOf('const setup = async (childCtx, child) => {');
-  const to = text.indexOf('const handle = create ===', from);
+  const to = text.indexOf('const agents = this.ownerCtx.agents;', from);
   assert.ok(from >= 0 && to > from);
   return new Function('create', 'parent', 'inputs', 'childId', 'applyChildComposition', 'appendDelegatedPolicyOverrides', 'attachStructuredRuntime', `let structured; ${text.slice(from, to)} return { setup, structured: () => structured };`)
     .call(deps.manager, deps.create, deps.parent, deps.inputs, 'child', deps.compose, deps.policies, deps.structured);
@@ -162,9 +162,9 @@ for (const [runtimeFile, managerFile] of [['lib/index.js', 'lib/index.js'], ['li
     return { ...setup(managerFile, deps), calls, child, ctx, prepared };
   };
   test(`${managerFile}: fresh setup preserves cwd and structured output before returning commit`, async () => {
-    const f = flow({ descriptor: {}, delegatedPolicies: {}, cwd: '/tmp' });
+    const f = flow({ descriptor: {}, initialModel: {}, delegatedPolicies: {}, cwd: '/tmp' });
     assert.equal(await f.setup(f.ctx, f.child), f.prepared);
-    assert.deepEqual(f.calls, ['subagent/descriptor', 'policies', 'cwd', 'compose', 'structured', 'startup']);
+    assert.deepEqual(f.calls, ['subagent/descriptor', 'model/selection', 'policies', 'cwd', 'compose', 'structured', 'startup']);
     assert.equal(f.structured(), 'attachment');
     f.prepared.commit();
     assert.equal(f.calls.at(-1), 'commit');

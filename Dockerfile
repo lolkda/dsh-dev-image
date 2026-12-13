@@ -22,7 +22,7 @@
 # =============================================================================
 
 # ---- 运行时来源层：只用于 COPY，不进入最终镜像 ------------------------------
-FROM node:24.22.1-trixie-slim AS src-node
+FROM node:24.22.3-trixie-slim AS src-node
 FROM rust:1.98.1-slim-trixie AS src-rust
 
 # ---- 最终镜像 ---------------------------------------------------------------
@@ -30,7 +30,7 @@ FROM python:3.13.17-slim-trixie
 
 ARG GO_VERSION=1.27.1
 ARG JDK_VERSION=25
-ARG DSH_VERSION=0.2.2-rc.5
+ARG DSH_VERSION=0.3.0-rc.1
 ARG PNPM_VERSION=12.4.2
 ARG TYPESCRIPT_VERSION=7.0.2
 ARG TSX_VERSION=4.23.15
@@ -192,7 +192,7 @@ RUN set -eux; \
     chmod 0644 /etc/profile.d/00-dsh-path.sh
 
 # -----------------------------------------------------------------------------
-# Node 24.22.1
+# Node 24.22.3
 #
 # 逐路径 COPY，不用 `COPY --from=src-node /usr/local /usr/local`：
 # 整目录拷贝会覆盖掉 base 里 python 的 /usr/local/lib 和 /usr/local/bin。
