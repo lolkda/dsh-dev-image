@@ -1,4 +1,4 @@
-// DSH 0.3.0-rc.1 Team has one subagent-tree identity. This harness exercises
+// DSH 0.3.0-rc.2 Team has one subagent-tree identity. This harness exercises
 // the same pre-publication preset contract against the `ctx.subagents`
 // creation/message APIs. Only model IO is stopped at the request boundary.
 import test from 'node:test';

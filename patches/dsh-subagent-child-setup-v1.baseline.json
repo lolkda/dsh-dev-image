@@ -1,6 +1,6 @@
 {
   "package": "@deepseek-ai/dsh-subagent",
-  "version": "0.3.0-rc.1",
+  "version": "0.3.0-rc.2",
   "files": {
     "lib/index.js": {
       "beforeSha256": "08166fa893b8634cc4f1ff4554251aefb8bdd25623ae2479f950c31475745509",
