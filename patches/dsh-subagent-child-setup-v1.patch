@@ -1,9 +1,9 @@
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -2219,6 +2219,12 @@
+@@ -2071,6 +2071,12 @@
+ 					await workingDirectory.set(child, create.cwd, inputs.signal, create.delegatedPolicies.execHosts?.host);
  				}
  				if (inputs.composition.agentPreset === void 0) await applyChildComposition(childCtx, create?.parent, inputs.composition);
- 				if (inputs.outputSchema !== void 0) structured = attachStructuredRuntime(childCtx, inputs.outputSchema, () => child.inbox.nextStep.length === 0 && child.inbox.nextTurn.length === 0);
 +				const setupParent = create?.parent ?? (child.session.header.parentSession === undefined ? inputs.root : this.ctx.agents.get(child.session.header.parentSession) ?? inputs.root);
 +				return await this.host.prepareChildSetup({
 +				    childCtx, child, parent: setupParent,
@@ -13,7 +13,7 @@
  			};
  			const agents = this.ownerCtx.agents;
  			const options = {
-@@ -3322,6 +3328,7 @@
+@@ -3160,6 +3166,7 @@
  		});
  		static inject = ["workingDirectory", "sessionProjections"];
  		providers = /* @__PURE__ */ new Map();
@@ -21,7 +21,7 @@
  		manager;
  		/**
  		* The contained lifecycle-edge publisher. Built here because scoped dispatch
-@@ -3344,7 +3351,8 @@
+@@ -3182,7 +3189,8 @@
  				const manager = new SubagentManager(childCtx, {
  					identityOf: (session) => identityProjection.stateOf(session).identity,
  					catalogOf: (session) => subagentCatalogProjectionDefinition.wire.view(catalogProjection.stateOf(session)),
@@ -31,7 +31,7 @@
  				}, () => this.maxActiveSubagents);
  				this.manager = manager;
  				childCtx.effect(() => () => {
-@@ -3357,6 +3365,47 @@
+@@ -3195,6 +3203,47 @@
  		get maxActiveSubagents() {
  			return this.config.maxActiveSubagents.get();
  		}
@@ -81,7 +81,7 @@
  		* @param configured - Explicit tool limit, or provider-managed for external delegation.
 --- a/lib/types/index.js
 +++ b/lib/types/index.js
-@@ -82,6 +82,7 @@
+@@ -80,6 +80,7 @@
          });
          static inject = ['workingDirectory', 'sessionProjections'];
          providers = new Map();
@@ -89,7 +89,7 @@
          manager;
          /**
           * The contained lifecycle-edge publisher. Built here because scoped dispatch
-@@ -106,6 +107,7 @@
+@@ -104,6 +105,7 @@
                      identityOf: session => identityProjection.stateOf(session).identity,
                      catalogOf: session => subagentCatalogProjectionDefinition.wire.view(catalogProjection.stateOf(session)),
                      emitLifecycle: this.emitLifecycle,
@@ -97,7 +97,7 @@
                  }, () => this.maxActiveSubagents);
                  this.manager = manager;
                  childCtx.effect(() => () => {
-@@ -119,6 +121,47 @@
+@@ -117,6 +119,47 @@
          get maxActiveSubagents() {
              return this.config.maxActiveSubagents.get();
          }
@@ -147,10 +147,10 @@
           * @param configured - Explicit tool limit, or provider-managed for external delegation.
 --- a/lib/types/manager.js
 +++ b/lib/types/manager.js
-@@ -957,6 +957,12 @@
-                     structured = attachStructuredRuntime(childCtx, inputs.outputSchema, () => child.inbox.nextStep.length === 0
-                         && child.inbox.nextTurn.length === 0);
+@@ -977,6 +977,12 @@
                  }
+                 if (inputs.composition.agentPreset === undefined)
+                     await applyChildComposition(childCtx, create?.parent, inputs.composition);
 +                const setupParent = create?.parent ?? (child.session.header.parentSession === undefined ? inputs.root : this.ctx.agents.get(child.session.header.parentSession) ?? inputs.root);
 +                return await this.host.prepareChildSetup({
 +                    childCtx, child, parent: setupParent,
@@ -162,7 +162,7 @@
              const options = { agentOptions: inputs.agentOptions, signal: inputs.signal, setup };
 --- a/lib/types/types.d.ts
 +++ b/lib/types/types.d.ts
-@@ -26,6 +26,18 @@
+@@ -25,6 +25,18 @@
   * @returns the same string, branded.
   */
  export declare function SubagentRunId(id: string): SubagentRunId;
@@ -183,7 +183,7 @@
      /** Registered backend to use. */
 --- a/lib/types/index.d.ts
 +++ b/lib/types/index.d.ts
-@@ -45,7 +45,7 @@
+@@ -22,7 +22,7 @@
  export { AssistantOutputFold, finalAssistantOutput } from './assistant-output.ts';
  export { SubagentRunId } from './types.ts';
  export { ROOT_AGENT_NAME } from './names.ts';
@@ -191,8 +191,8 @@
 +export type { ChildSetupContext, ChildSetupCallback, SubagentCapabilities, SubagentCapacity, SubagentActivation, SubagentActivationSpec, SubagentInterruptAuthority, SubagentMemberNames, SubagentProvider, SubagentResult, SubagentRun, SubagentSendMessageOptions, SubagentStartRequest, ResolvedSubagentStartRequest, SubagentStopReason, SubagentStopReasonMap, } from './types.ts';
  export { foldSubagentDescriptor, snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION, } from './descriptor.ts';
  export type { ContinuableSubagentDescriptorData, ContinuableSubagentDescriptorInput, OneShotSubagentDescriptorData, SubagentDescriptorData, } from './descriptor.ts';
- export { STRUCTURED_OUTPUT_TOOL } from './structured.ts';
-@@ -125,6 +125,11 @@
+ export { SubagentError, type SubagentErrorCode } from './error.ts';
+@@ -101,6 +101,11 @@
      protected [Service.init](): Promise<void>;
      /** Current concurrency limit shared by all descendants in each subagent tree. */
      get maxActiveSubagents(): number;

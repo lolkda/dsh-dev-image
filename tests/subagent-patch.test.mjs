@@ -75,8 +75,8 @@ function setup(file, deps) {
   const from = text.indexOf('const setup = async (childCtx, child) => {');
   const to = text.indexOf('const agents = this.ownerCtx.agents;', from);
   assert.ok(from >= 0 && to > from);
-  return new Function('create', 'parent', 'inputs', 'childId', 'applyChildComposition', 'appendDelegatedPolicyOverrides', 'attachStructuredRuntime', `let structured; ${text.slice(from, to)} return { setup, structured: () => structured };`)
-    .call(deps.manager, deps.create, deps.parent, deps.inputs, 'child', deps.compose, deps.policies, deps.structured);
+  return new Function('create', 'parent', 'inputs', 'childId', 'applyChildComposition', 'appendDelegatedPolicyOverrides', 'assertExecHostsInheritable', 'SubagentError', `${text.slice(from, to)} return { setup };`)
+    .call(deps.manager, deps.create, deps.parent, deps.inputs, 'child', deps.compose, deps.policies, deps.assertExecHostsInheritable, deps.SubagentError);
 }
 for (const [runtimeFile, managerFile] of [['lib/index.js', 'lib/index.js'], ['lib/types/index.js', 'lib/types/manager.js']]) {
   test(`${runtimeFile}: setup awaits in order and defers synchronous commits`, async () => {
@@ -144,7 +144,7 @@ for (const [runtimeFile, managerFile] of [['lib/index.js', 'lib/index.js'], ['li
     } };
     const prepared = { commit() { calls.push('commit'); } };
     const deps = {
-      create, parent, inputs: { signal: controller.signal, root: parent, composition: overrides.composition ?? {}, outputSchema: {} },
+      create: create && { forkAt: null, ...create }, parent, inputs: { signal: controller.signal, root: parent, composition: overrides.composition ?? {} },
       manager: { host: { async prepareChildSetup(payload) {
         assert.equal(payload.child, child); assert.equal(payload.parent, parent);
         payload.signal.throwIfAborted();
@@ -157,27 +157,27 @@ for (const [runtimeFile, managerFile] of [['lib/index.js', 'lib/index.js'], ['li
           if (overrides.abortMount) controller.abort();
         }
       }, policies: () => calls.push('policies'),
-      structured: () => { calls.push('structured'); return 'attachment'; },
+      assertExecHostsInheritable: () => calls.push('exec-hosts'),
+      SubagentError: Error,
     };
     return { ...setup(managerFile, deps), calls, child, ctx, prepared };
   };
-  test(`${managerFile}: fresh setup preserves cwd and structured output before returning commit`, async () => {
+  test(`${managerFile}: fresh setup checks exec hosts, preserves cwd and returns commit`, async () => {
     const f = flow({ descriptor: {}, initialModel: {}, delegatedPolicies: {}, cwd: '/tmp' });
     assert.equal(await f.setup(f.ctx, f.child), f.prepared);
-    assert.deepEqual(f.calls, ['subagent/descriptor', 'model/selection', 'policies', 'cwd', 'compose', 'structured', 'startup']);
-    assert.equal(f.structured(), 'attachment');
+    assert.deepEqual(f.calls, ['exec-hosts', 'subagent/descriptor', 'model/selection', 'policies', 'cwd', 'compose', 'startup']);
     f.prepared.commit();
     assert.equal(f.calls.at(-1), 'commit');
   });
   test(`${managerFile}: cold resume applies the native preset composition before returning commit`, async () => {
     const f = flow(undefined, [], 'beta', { composition: { agentPreset: 'beta' } });
     await f.setup(f.ctx, f.child);
-    assert.deepEqual(f.calls, ['mount:beta', 'structured', 'resume']);
+    assert.deepEqual(f.calls, ['mount:beta', 'resume']);
   });
   test(`${managerFile}: resume without a saved preset uses host composition and still invokes hooks`, async () => {
     const f = flow(undefined);
     await f.setup(f.ctx, f.child);
-    assert.deepEqual(f.calls, ['compose', 'structured', 'resume']);
+    assert.deepEqual(f.calls, ['compose', 'resume']);
   });
   test(`${managerFile}: cancelled native preset mount never invokes hooks`, async () => {
     const f = flow(undefined, [], 'fallback', { composition: { agentPreset: 'fallback' }, abortMount: true });
