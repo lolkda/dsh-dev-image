@@ -1,30 +1,30 @@
 {
   "package": "@deepseek-ai/dsh-subagent",
-  "version": "0.3.0-rc.2",
+  "version": "0.4.0-rc.1",
   "files": {
     "lib/index.js": {
-      "beforeSha256": "08166fa893b8634cc4f1ff4554251aefb8bdd25623ae2479f950c31475745509",
-      "afterSha256": "736e2d268815adbcf76ad15256899537f524fc8131f9332ff89290556ea1a14b"
+      "beforeSha256": "ded844bd48afdaca9de825de865dcd86271451439ec3d52efa63fdbd71297154",
+      "afterSha256": "57714f59b3a873674677312860a070ce3d95a7e8bed041cc1920d1454b4aadb0"
     },
     "lib/types/index.js": {
-      "beforeSha256": "58d1138f4cb1d39f07a18b0b6000ced45d386f73d650ca64fb5b046d91d3ba35",
-      "afterSha256": "cf03e2bb993aa075b3b65edba56493ad6194f2dc5eae0420e452743c6e45ce2c"
+      "beforeSha256": "b862ced04c2795ea11b760af80cccfb6bbfe88628d0fdfdd3399ead038816e48",
+      "afterSha256": "5e2b9b214ca4e7e7aa00e05fe3b0aef195b1005552a1206c8616a3eee8dc03c5"
     },
     "lib/types/manager.js": {
-      "beforeSha256": "14aa9fe5dc17da73f54fe03355bda2262f45358787c3014d49613f07ebf24bc3",
-      "afterSha256": "7d5c8b483b0738da64d907c1b670911e6eeea8e507166dfc2febe99922c54511"
+      "beforeSha256": "5a637d53a0725716f2fb779c642e9b47d6324121608d8e16a72329152e030bfb",
+      "afterSha256": "4f92702e9472e720174eff787c30dc285a92213d686c54f68a00f49b8e87e01e"
     },
     "lib/types/types.d.ts": {
-      "beforeSha256": "0eea547d52243c131b0681cb95d27fe8ee396ee34ca84cc9b02a6fafeafa9a85",
-      "afterSha256": "c0e17d7c8173e6c2367e74ac5d673f4ebfa28d22167eb661a2da6dbafd32e32d"
+      "beforeSha256": "6dc280149fa0900d55ec71ce8e5996ebf9679c8e0f5cece5f6081aec8e8b8bcb",
+      "afterSha256": "0aa03a421f4ec5354b5545eb5cdec7fd0b476ede25c08cab549d7682669dde52"
     },
     "lib/types/index.d.ts": {
-      "beforeSha256": "7e0b5523829609a5262abc53b4f8c3082291f0b298b860ad1889726bd5945d24",
-      "afterSha256": "4b83d37d491aa6faf1e92aae7db2bfb7f307341fa923ef5de9c84bcbff95560d"
+      "beforeSha256": "6928f44d75f273b30ff38bc02cf76f34c2a0492a3bd5c8e618e557ffdadf8501",
+      "afterSha256": "bc16a9fd5cba61f1feda21b7e3e9e4a38a4aa3179cf7bb791e26511d4561b56d"
     },
     "lib/types/manager.d.ts": {
-      "beforeSha256": "96e28c617d81a83dcaf97a64c53578749cfe82990212a71de9638488a7517a0f",
-      "afterSha256": "cf139284d3f5cb1e303c2c2ff72f5a6498ef9f1bfa6177d9ed85f6b2be8b8e62"
+      "beforeSha256": "b538513fd9778582b19f17089ca073bd58adf5b8348485ffed63db345fc182fd",
+      "afterSha256": "d23506c5c8642fbf72c428aab82629c009a7d164f2135e056b1b9ca153632d84"
     }
   }
 }
